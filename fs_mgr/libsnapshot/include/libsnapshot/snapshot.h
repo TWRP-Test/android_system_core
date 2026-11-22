@@ -439,6 +439,10 @@ class SnapshotManager final : public ISnapshotManager {
     enum class SnapshotDriver { DM_SNAPSHOT, DM_USER, UBLK };
 
     bool UpdateUsesUblk();
+
+    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
+    // This should only be called in recovery.
+    bool UnmapAllPartitionsInRecovery();
     // Add new public entries above this line.
 
   private:
@@ -823,10 +827,6 @@ class SnapshotManager final : public ISnapshotManager {
 
     // Implementation of UnmapAllSnapshots(), with the lock provided.
     bool UnmapAllSnapshots(LockedFile* lock);
-
-    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
-    // This should only be called in recovery.
-    bool UnmapAllPartitionsInRecovery();
 
     // Check no snapshot overflows. Note that this returns false negatives if the snapshot
     // overflows, then is remapped and not written afterwards.
