@@ -4582,6 +4582,31 @@ bool SnapshotManager::UnmapUpdateSnapshot(const std::string& target_partition_na
     return UnmapPartitionWithSnapshot(lock.get(), target_partition_name);
 }
 
+bool SnapshotManager::UnmapUpdateSnapshotIfExists(const std::string& target_partition_name) {
+    if (target_partition_name.empty() || target_partition_name == "." ||
+        target_partition_name == ".." || target_partition_name.find('/') != std::string::npos) {
+        LOG(ERROR) << "Invalid snapshot partition name: " << target_partition_name;
+        return false;
+    }
+
+    auto lock = LockShared();
+    if (!lock) return false;
+
+    const auto path = GetSnapshotStatusFilePath(target_partition_name);
+    struct stat status;
+    if (lstat(path.c_str(), &status) != 0) {
+        if (errno == ENOENT) return true;
+        PLOG(ERROR) << "Could not inspect snapshot status: " << path;
+        return false;
+    }
+    if (!S_ISREG(status.st_mode)) {
+        LOG(ERROR) << "Unexpected snapshot status file type: " << path;
+        return false;
+    }
+
+    return UnmapPartitionWithSnapshot(lock.get(), target_partition_name);
+}
+
 bool SnapshotManager::UnmapAllPartitionsInRecovery() {
     auto lock = LockExclusive();
     if (!lock) return false;

@@ -443,6 +443,10 @@ class SnapshotManager final : public ISnapshotManager {
     // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
     // This should only be called in recovery.
     bool UnmapAllPartitionsInRecovery();
+
+    // With OTA metadata mounted, unmap a recorded snapshot and its backing devices.
+    // A missing snapshot record is treated as success.
+    bool UnmapUpdateSnapshotIfExists(const std::string& target_partition_name);
     // Add new public entries above this line.
 
   private:
